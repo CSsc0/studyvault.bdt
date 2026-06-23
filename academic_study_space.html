@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Academic Study Space</title>
+    <style>
+        /* Anti-Glare Premium Matte Color Architecture */
+        :root {
+            --bg-base: #eff2f5;
+            --card-surface: #ffffff;
+            --text-primary: #2d3748;
+            --text-secondary: #718096;
+            --matte-slate: #4a5568;
+            --matte-slate-hover: #1a202c;
+            --border-subtle: rgba(0, 0, 0, 0.04);
+            --danger-matte: #e53e3e;
+            
+            /* Global rounded definitions */
+            --radius-pill: 30px;
+            --radius-lg: 20px;
+            --radius-md: 14px;
+            --radius-sm: 8px;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, sans-serif;
+            background-color: var(--bg-base);
+            color: var(--text-primary);
+            margin: 0;
+            padding: 40px 15px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .workspace-container {
+            width: 100%;
+            max-width: 1100px;
+        }
+
+        h1 {
+            font-size: 28px;
+            font-weight: 700;
+            text-align: center;
+            color: var(--matte-slate);
+            margin-bottom: 8px;
+            letter-spacing: -0.5px;
+        }
+
+        .tagline {
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 14px;
+            margin-bottom: 35px;
+        }
+
+        /* Subjects Tab Navigation Bar */
+        .subject-navbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+            background: var(--card-surface);
+            padding: 12px;
+            border-radius: var(--radius-pill);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.02);
+            border: 1px solid var(--border-subtle);
+            margin-bottom: 35px;
+        }
+
+        .subject-btn {
+            padding: 10px 18px;
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            font-size: 13px;
+            font-weight: 600;
+            border-radius: var(--radius-pill);
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        .subject-btn:hover {
+            background: var(--bg-base);
+            color: var(--text-primary);
+        }
+
+        .subject-btn.active {
+            background: var(--matte-slate);
+            color: white;
+        }
+
+        /* Dashboard Workspace Layout Split */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            gap: 25px;
+        }
+
+        @media (max-width: 850px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Control Input Panel Side */
+        .control-panel {
+            background: var(--card-surface);
+            padding: 24px;
+            border-radius: var(--radius-lg);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.01);
+            border: 1px solid var(--border-subtle);
+            height: fit-content;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .panel-heading {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--matte-slate);
+            margin: 0 0 4px 0;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        input, select {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 12px 14px;
+            background: var(--bg-base);
+            border: 1px solid transparent;
+            border-radius: var(--radius-md);
+            font-size: 13.5px;
+            color: var(--text-primary);
+            outline: none;
+            transition: all 0.2s;
+        }
+
+        input:focus, select:focus {
+            background: var(--card-surface);
+            border-color: #cbd5e1;
+        }
+
+        .btn-action {
+            width: 100%;
+            padding: 13px;
+            background: var(--matte-slate);
+            color: white;
+            border: none;
+            border-radius: var(--radius-md);
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-action:hover {
+            background: var(--matte-slate-hover);
+        }
+
+        /* Drop Zone */
+        #drop-zone {
+            background: var(--bg-base);
+            border: 2px dashed #cbd5e1;
+            padding: 25px 15px;
+            text-align: center;
+            border-radius: var(--radius-md);
+            font-size: 13px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        #drop-zone.hover {
+            border-color: var(--matte-slate);
+            background: #e2e8f0;
+        }
+
+        /* Stacked Material Output Cards Side */
+        .content-stream {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            background: var(--card-surface);
+            border-radius: var(--radius-lg);
+            color: var(--text-secondary);
+            font-size: 14px;
+            border: 1px solid var(--border-subtle);
+        }
+
+        /* Chapter Grouping Styles */
+        .chapter-section {
+            margin-bottom: 25px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .chapter-heading {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--matte-slate);
+            margin: 0;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #e2e8f0;
+            display: flex;
+            align-items: center;
+        }
+
+        .chapter-heading::before {
+            content: '📚';
+            margin-right: 10px;
+            font-size: 18px;
+        }
+
+        .resource-card {
+            background: var(--card-surface);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.01);
+            border: 1px solid var(--border-subtle);
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            cursor: context-menu;
+            transition: transform 0.2s ease;
+        }
+
+        .resource-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .card-title {
+            font-size: 17px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .badge-rightclick {
+            font-size: 11px;
+            color: var(--text-secondary);
+            background: var(--bg-base);
+            padding: 4px 10px;
+            border-radius: var(--radius-pill);
+            font-weight: 500;
+        }
+
+        .doc-attachment-box {
+            background: var(--bg-base);
+            padding: 12px 16px;
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+        }
+
+        .doc-attachment-box a {
+            color: var(--text-primary);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 13.5px;
+            word-break: break-all;
+        }
+
+        .doc-attachment-box a:hover {
+            text-decoration: underline;
+        }
+
+        .embedded-media {
+            width: 100%;
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            background: #000;
+            display: block;
+        }
+
+        iframe.embedded-media {
+            border: none;
+            height: 320px;
+        }
+
+        video.embedded-media {
+            max-height: 340px;
+        }
+
+        /* Context Menu Overlays */
+        .context-menu {
+            position: absolute;
+            background: var(--card-surface);
+            border: 1px solid rgba(0,0,0,0.06);
+            border-radius: var(--radius-md);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            padding: 6px 0;
+            width: 170px;
+            z-index: 1000;
+            display: none;
+        }
+
+        .context-menu-item {
+            padding: 10px 16px;
+            font-size: 13.5px;
+            color: var(--text-primary);
+            cursor: pointer;
+        }
+
+        .context-menu-item:hover {
+            background: var(--bg-base);
+        }
+
+        .context-menu-item.delete {
+            color: var(--danger-matte);
+        }
+
+        /* Modal Overlays */
+        .modal-mask {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.25);
+            backdrop-filter: blur(4px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+        }
+
+        .modal-window {
+            background: var(--card-surface);
+            padding: 28px;
+            border-radius: var(--radius-lg);
+            width: 90%;
+            max-width: 440px;
+            box-shadow: 0 20px 45px rgba(0,0,0,0.08);
+        }
+
+        .modal-window h3 {
+            margin-top: 0;
+            margin-bottom: 20px;
+            font-size: 17px;
+            color: var(--matte-slate);
+        }
+
+        .modal-footer {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .btn-cancel {
+            background: #e2e8f0;
+            color: var(--text-primary);
+        }
+    </style>
+</head>
+<body>
+
+<div class="workspace-container">
+    <h1>Academic Space Vault</h1>
+    <div class="tagline">Organize structural document layers and pinned resources per academic subject area</div>
+
+    <!-- Rounded Category Switchbar -->
+    <div class="subject-navbar" id="subject-tabs">
+        <!-- Generated Dynamically via JS Configuration below -->
+    </div>
+
+    <!-- Main Workspace Splitter -->
+    <div class="dashboard-grid">
+        
+        <!-- Control Box Side -->
+        <div class="control-panel">
+            <h2 class="panel-heading" id="panel-current-subject">Target Subject</h2>
+            <div class="input-group">
+                <!-- Added Chapter Input Field -->
+                <input type="text" id="input-chapter" placeholder="Chapter Name (e.g., Chapter 1)...">
+                <input type="text" id="input-title" placeholder="Resource Title (e.g., Part 1 Notes)...">
+                <input type="text" id="input-doc" placeholder="Paste Document Link / Drive URL...">
+                <input type="text" id="input-video" placeholder="Paste Video Link (YouTube/MP4)... [Optional]">
+            </div>
+            <button class="btn-action" onclick="commitManualEntry()">Add to Section</button>
+            
+            <div id="drop-zone">
+                Drag & Drop files or web links here to quick-insert
+            </div>
+        </div>
+
+        <!-- Render List Side -->
+        <div class="content-stream" id="content-display-area"></div>
+    </div>
+</div>
+
+<!-- Right Click Menu Container -->
+<div id="action-context-menu" class="context-menu">
+    <div class="context-menu-item" onclick="launchEditModal()">✏️ Edit Block</div>
+    <div class="context-menu-item delete" onclick="executeCardDeletion()">🗑️ Delete Block</div>
+</div>
+
+<!-- Edit Overlay Configuration Window -->
+<div id="editor-modal" class="modal-mask">
+    <div class="modal-window">
+        <h3>Modify Section Asset</h3>
+        <div class="input-group">
+            <label style="font-size:11px; font-weight:700; color:var(--text-secondary)">CHAPTER ASSIGNMENT</label>
+            <input type="text" id="edit-chapter-field" placeholder="Chapter Name...">
+
+            <label style="font-size:11px; font-weight:700; color:var(--text-secondary)">RENAME TITLE</label>
+            <input type="text" id="edit-title-field">
+            
+            <label style="font-size:11px; font-weight:700; color:var(--text-secondary)">RE-DOCUMENT LINK</label>
+            <input type="text" id="edit-doc-field">
+            
+            <label style="font-size:11px; font-weight:700; color:var(--text-secondary)">RE-VIDEO LINK</label>
+            <input type="text" id="edit-video-field">
+        </div>
+        <div class="modal-footer">
+            <button class="btn-action" onclick="applyAssetModifications()">Apply Changes</button>
+            <button class="btn-action btn-cancel" onclick="dismissModal()">Cancel</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // List of structured subjects
+    const SUBJECT_REGISTRY = [
+        "Bangla 1st", "Bangla 2nd", "English 1st", "English 2nd", 
+        "Math", "ICT", "Biggan", "Islam Shikkha", "Krishi", 
+        "Hishab Biggan", "Finance", "Babsay uddog"
+    ];
+
+    let currentActiveSubject = SUBJECT_REGISTRY[0];
+    let masterDatabase = JSON.parse(localStorage.getItem('academicVaultData')) || [];
+    let focusedAssetId = null;
+
+    const tabsContainer = document.getElementById('subject-tabs');
+    const displayArea = document.getElementById('content-display-area');
+    const panelHeading = document.getElementById('panel-current-subject');
+    const contextMenu = document.getElementById('action-context-menu');
+    const editorModal = document.getElementById('editor-modal');
+    const dropZone = document.getElementById('drop-zone');
+
+    // Init Engine
+    window.addEventListener('click', () => { contextMenu.style.display = 'none'; });
+    setupDragAndDrop();
+    buildNavbarElements();
+    switchSubjectContext(currentActiveSubject);
+
+    // Navbar Generator
+    function buildNavbarElements() {
+        SUBJECT_REGISTRY.forEach(subj => {
+            const btn = document.createElement('button');
+            btn.className = `subject-btn ${subj === currentActiveSubject ? 'active' : ''}`;
+            btn.textContent = subj;
+            btn.onclick = () => switchSubjectContext(subj);
+            tabsContainer.appendChild(btn);
+        });
+    }
+
+    // Toggle Tab Context Viewports
+    function switchSubjectContext(targetSubject) {
+        currentActiveSubject = targetSubject;
+        panelHeading.textContent = targetSubject;
+        
+        // Update active class flags across nav elements
+        Array.from(tabsContainer.children).forEach(btn => {
+            btn.classList.toggle('active', btn.textContent === targetSubject);
+        });
+        
+        renderTargetSubjectCards();
+    }
+
+    // Setup Drop Mechanics
+    function setupDragAndDrop() {
+        ['dragenter', 'dragover'].forEach(n => dropZone.addEventListener(n, (e) => { e.preventDefault(); dropZone.classList.add('hover'); }));
+        ['dragleave', 'drop'].forEach(n => dropZone.addEventListener(n, (e) => { e.preventDefault(); dropZone.classList.remove('hover'); }));
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            const dt = e.dataTransfer;
+            const linkText = dt.getData('text/uri-list') || dt.getData('text');
+            
+            // Get current chapter field text as target chapter for drops
+            const chapter = document.getElementById('input-chapter').value.trim() || "General";
+
+            if (linkText && (linkText.startsWith('http://') || linkText.startsWith('https://'))) {
+                if (linkText.includes('youtube.com') || linkText.includes('youtu.be') || linkText.endsWith('.mp4')) {
+                    commitAssetRecord(chapter, "Dropped Video Link", "#", linkText);
+                } else {
+                    commitAssetRecord(chapter, "Dropped Document Link", linkText, "");
+                }
+                return;
+            }
+
+            if (dt.files.length > 0) {
+                Array.from(dt.files).forEach(file => {
+                    const r = new FileReader();
+                    r.onload = (ev) => {
+                        if (file.type.includes('video')) {
+                            commitAssetRecord(chapter, file.name, "#", ev.target.result);
+                        } else {
+                            commitAssetRecord(chapter, file.name, ev.target.result, "");
+                        }
+                    };
+                    r.readAsDataURL(file);
+                });
+            }
+        });
+    }
+
+    // Manual Form Captures
+    function commitManualEntry() {
+        const chapIn = document.getElementById('input-chapter');
+        const titleIn = document.getElementById('input-title');
+        const docIn = document.getElementById('input-doc');
+        const vidIn = document.getElementById('input-video');
+
+        const chapter = chapIn.value.trim() || "General";
+        const title = titleIn.value.trim() || "Untitled Study Resource";
+        const doc = docIn.value.trim() || "#";
+        const video = vidIn.value.trim() || "";
+
+        if (doc === "#" && video === "") return;
+
+        commitAssetRecord(chapter, title, doc, video);
+
+        titleIn.value = '';
+        docIn.value = '';
+        vidIn.value = '';
+    }
+
+    // DB Mutators
+    function commitAssetRecord(chapter, title, doc, video) {
+        const item = {
+            id: Date.now() + Math.random().toString(36).substr(2, 5),
+            subject: currentActiveSubject,
+            chapter: chapter,
+            title, doc, video
+        };
+        masterDatabase.push(item); // Append to bottom within the chapter
+        persistAndRefresh();
+    }
+
+    function processRightClickEvent(e, id) {
+        e.preventDefault();
+        e.stopPropagation();
+        focusedAssetId = id;
+        
+        contextMenu.style.top = `${e.pageY}px`;
+        contextMenu.style.left = `${e.pageX}px`;
+        contextMenu.style.display = 'block';
+    }
+
+    function launchEditModal() {
+        const match = masterDatabase.find(i => i.id === focusedAssetId);
+        if (!match) return;
+
+        document.getElementById('edit-chapter-field').value = match.chapter || "General";
+        document.getElementById('edit-title-field').value = match.title;
+        document.getElementById('edit-doc-field').value = match.doc === "#" ? "" : match.doc;
+        document.getElementById('edit-video-field').value = match.video || "";
+        
+        editorModal.style.display = 'flex';
+    }
+
+    function dismissModal() {
+        editorModal.style.display = 'none';
+    }
+
+    function applyAssetModifications() {
+        const targetIndex = masterDatabase.findIndex(i => i.id === focusedAssetId);
+        if (targetIndex !== -1) {
+            masterDatabase[targetIndex].chapter = document.getElementById('edit-chapter-field').value.trim() || "General";
+            masterDatabase[targetIndex].title = document.getElementById('edit-title-field').value.trim() || "Untitled Resource";
+            
+            let dVal = document.getElementById('edit-doc-field').value.trim();
+            masterDatabase[targetIndex].doc = dVal === "" ? "#" : dVal;
+            
+            masterDatabase[targetIndex].video = document.getElementById('edit-video-field').value.trim();
+            persistAndRefresh();
+        }
+        dismissModal();
+    }
+
+    function executeCardDeletion() {
+        masterDatabase = masterDatabase.filter(i => i.id !== focusedAssetId);
+        persistAndRefresh();
+    }
+
+    function persistAndRefresh() {
+        try {
+            localStorage.setItem('academicVaultData', JSON.stringify(masterDatabase));
+            renderTargetSubjectCards();
+        } catch(e) {
+            alert("Local storage limit reached. Link directly to cloud files instead of using massive raw drops!");
+        }
+    }
+
+    // Dynamic UI Rendering Core
+    function renderTargetSubjectCards() {
+        displayArea.innerHTML = '';
+        const currentFilteredCollection = masterDatabase.filter(item => item.subject === currentActiveSubject);
+
+        if (currentFilteredCollection.length === 0) {
+            displayArea.innerHTML = `
+                <div class="empty-state">
+                    No resources linked inside <b>${currentActiveSubject}</b> yet.<br>
+                    Drop materials or write entries on the left panel to populate this space.
+                </div>`;
+            return;
+        }
+
+        // Group the filtered items by Chapter
+        const groupedByChapter = {};
+        currentFilteredCollection.forEach(item => {
+            const chapterName = item.chapter || "General";
+            if (!groupedByChapter[chapterName]) {
+                groupedByChapter[chapterName] = [];
+            }
+            groupedByChapter[chapterName].push(item);
+        });
+
+        // Render each chapter group
+        Object.keys(groupedByChapter).forEach(chapterName => {
+            const sectionDiv = document.createElement('div');
+            sectionDiv.className = 'chapter-section';
+
+            const chapterHeading = document.createElement('h3');
+            chapterHeading.className = 'chapter-heading';
+            chapterHeading.textContent = chapterName;
+            sectionDiv.appendChild(chapterHeading);
+
+            groupedByChapter[chapterName].forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'resource-card';
+                card.addEventListener('contextmenu', (e) => processRightClickEvent(e, item.id));
+
+                const h = document.createElement('div');
+                h.className = 'card-header';
+                h.innerHTML = `<span class="card-title">${item.title}</span><span class="badge-rightclick">Right-click to Edit</span>`;
+                card.appendChild(h);
+
+                if (item.doc && item.doc !== "#") {
+                    const docContainer = document.createElement('div');
+                    docContainer.className = 'doc-attachment-box';
+                    docContainer.innerHTML = `📄&nbsp;&nbsp;<a href="${item.doc}" target="_blank">${item.doc.startsWith('data:') ? 'Open Target Base64 Document' : item.doc}</a>`;
+                    card.appendChild(docContainer);
+                }
+
+                if (item.video) {
+                    if (item.video.includes('youtube.com') || item.video.includes('youtu.be')) {
+                        const ytId = getYoutubeIdString(item.video);
+                        if (ytId) {
+                            const frame = document.createElement('iframe');
+                            frame.className = 'embedded-media';
+                            frame.src = `https://www.youtube.com/embed/${ytId}`;
+                            frame.allowFullscreen = true;
+                            card.appendChild(frame);
+                        }
+                    } else {
+                        const vNode = document.createElement('video');
+                        vNode.className = 'embedded-media';
+                        vNode.controls = true;
+                        vNode.src = item.video;
+                        card.appendChild(vNode);
+                    }
+                }
+
+                sectionDiv.appendChild(card);
+            });
+
+            displayArea.appendChild(sectionDiv);
+        });
+    }
+
+    function getYoutubeIdString(url) {
+        const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/;
+        const match = url.match(regExp);
+        return (match && match[2].length === 11) ? match[2] : null;
+    }
+</script>
+</body>
+</html>
